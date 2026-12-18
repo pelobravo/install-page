@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalación</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #0d1117; color: #c9d1d9;
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+  .win {
+    width: min(640px, 92vw); background: #161b22; border: 1px solid #30363d;
+    border-radius: 10px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  .bar {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    background: #21262d; border-bottom: 1px solid #30363d; font-size: 13px;
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .r { background: #ff5f56; } .y { background: #ffbd2e; } .g { background: #27c93f; }
+  .title { margin-left: 8px; color: #8b949e; }
+  .body { padding: 22px; min-height: 300px; display: flex; flex-direction: column; }
+  #log { flex: 1; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  #log .ok { color: #3fb950; }
+  .progress {
+    height: 10px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
+    overflow: hidden; margin-top: 16px;
+  }
+  .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #238636, #3fb950); transition: width .3s linear; }
+  .meta { display: flex; justify-content: space-between; font-size: 13px; color: #8b949e; margin-top: 8px; }
+  #done {
+    display: none; margin-top: 22px; padding: 12px 20px; align-self: center;
+    background: #238636; color: #fff; border: none; border-radius: 8px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  #done:hover { background: #2ea043; }
+</style>
+</head>
+<body>
+  <div class="win">
+    <div class="bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="title">Setup — instalador</span>
+    </div>
+    <div class="body">
+      <div id="log"></div>
+      <div class="progress"><div class="fill" id="fill"></div></div>
+      <div class="meta"><span id="status">Preparando…</span><span id="pct">0%</span></div>
+      <button id="done">Done</button>
+    </div>
+  </div>
+<script>
+  const total = 120000;
+  const start = Date.now();
+  const fill = document.getElementById('fill');
+  const pct = document.getElementById('pct');
+  const status = document.getElementById('status');
+  const log = document.getElementById('log');
+  const done = document.getElementById('done');
+
+  const steps = [
+    [0,  'Iniciando el asistente de instalación...'],
+    [8,  'Comprobando requisitos del sistema...'],
+    [16, 'Descargando paquetes...'],
+    [28, 'Descomprimiendo archivos...'],
+    [40, 'Verificando integridad...'],
+    [52, 'Instalando componentes...'],
+    [64, 'Configurando el entorno...'],
+    [76, 'Registrando bibliotecas...'],
+    [88, 'Creando acceso directo...'],
+    [96, 'Finalizando...']
+  ];
+  let next = 0;
+
+  function tick() {
+    const elapsed = Math.min(Date.now() - start, total);
+    const p = elapsed / total;
+    const shown = Math.round(p * 100);
+    fill.style.width = shown + '%';
+    pct.textContent = shown + '%';
+
+    while (next < steps.length && shown >= steps[next][0]) {
+      const line = document.createElement('div');
+      line.innerHTML = steps[next][1] + ' <span class="ok">✓</span>';
+      log.appendChild(line);
+      status.textContent = steps[next][1].replace('...', '…');
+      next++;
+    }
+
+    if (elapsed < total) {
+      requestAnimationFrame(tick);
+    } else {
+      status.textContent = 'Instalación completada';
+      done.style.display = 'inline-block';
+    }
+  }
+  requestAnimationFrame(tick);
+
+  done.addEventListener('click', () => {
+    done.textContent = 'Listo';
+    done.disabled = true;
+  });
+</script>
+</body>
+</html>
